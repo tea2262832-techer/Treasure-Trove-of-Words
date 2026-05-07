@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>言葉の宝箱</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap');
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* ヒートマップのアニメーション用 */
+        .heatmap-cell {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .heatmap-cell:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen pb-20">
+
+    <!-- ヘッダー -->
+    <header class="bg-amber-500 text-white shadow-md p-4 sticky top-0 z-20">
+        <div class="max-w-3xl mx-auto flex items-center justify-center">
+            <span class="text-2xl mr-2">✨</span>
+            <h1 class="text-2xl font-bold text-center"><ruby>言葉<rt>ことば</rt></ruby>の<ruby>宝箱<rt>たからばこ</rt></ruby></h1>
+            <span class="text-2xl ml-2">📦</span>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="max-w-3xl mx-auto mt-6 px-4">
+        
+        <!-- タブナビゲーション -->
+        <nav class="flex bg-white rounded-t-xl shadow-sm overflow-hidden border-b border-slate-200">
+            <button id="btn-register" onclick="switchTab('register')" class="flex-1 py-3 sm:py-4 text-center font-bold text-amber-600 bg-amber-50 border-b-4 border-amber-500 transition-colors text-sm sm:text-base">
+                <ruby>言葉<rt>ことば</rt></ruby>を<ruby>登録<rt>とうろく</rt></ruby>
+            </button>
+            <button id="btn-treasure" onclick="switchTab('treasure')" class="flex-1 py-3 sm:py-4 text-center font-bold text-slate-500 hover:bg-slate-50 border-b-4 border-transparent transition-colors text-sm sm:text-base">
+                <ruby>宝箱<rt>たからばこ</rt></ruby>の<ruby>中身<rt>なかみ</rt></ruby>
+            </button>
+            <button id="btn-quiz" onclick="switchTab('quiz')" class="flex-1 py-3 sm:py-4 text-center font-bold text-slate-500 hover:bg-slate-50 border-b-4 border-transparent transition-colors text-sm sm:text-base">
+                クイズ
+            </button>
+            <button id="btn-review" onclick="switchTab('review')" class="flex-1 py-3 sm:py-4 text-center font-bold text-slate-500 hover:bg-slate-50 border-b-4 border-transparent transition-colors relative text-sm sm:text-base">
+                <ruby>復習<rt>ふくしゅう</rt></ruby>ノート
+                <span id="review-badge" class="hidden absolute top-1 right-1 sm:top-2 sm:right-4 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+            </button>
+        </nav>
+
+        <!-- タブコンテンツ格納エリア -->
+        <div class="bg-white p-6 rounded-b-xl shadow-md min-h-[500px]">
+
+            <!-- ===================== -->
+            <!-- タブ: 登録 -->
+            <!-- ===================== -->
+            <div id="tab-register" class="tab-content block">
+                <div class="mb-6 border-b-2 border-amber-100 pb-2">
+                    <h2 class="text-xl font-bold text-amber-600"><ruby>新<rt>あたら</rt></ruby>しい<ruby>言葉<rt>ことば</rt></ruby>をしまう</h2>
+                    <p class="text-sm text-slate-500"><ruby>今日<rt>きょう</rt></ruby><ruby>学<rt>まな</rt></ruby>んだ<ruby>言葉<rt>ことば</rt></ruby>や<ruby>気<rt>き</rt></ruby>になった<ruby>言葉<rt>ことば</rt></ruby>を<ruby>宝箱<rt>たからばこ</rt></ruby>に<ruby>追加<rt>ついか</rt></ruby>しましょう。</p>
+                </div>
+                <!-- 登録フォーム -->
+                <form id="add-form" onsubmit="addWord(event)" class="mb-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1"><ruby>調<rt>しら</rt></ruby>べた<ruby>言葉<rt>ことば</rt></ruby></label>
+                            <input type="text" id="input-word" placeholder="例：渾身" required class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-shadow">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1"><ruby>読<rt>よ</rt></ruby>み (ひらがな)</label>
+                            <input type="text" id="input-yomi" placeholder="例：こんしん" required class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-shadow">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-bold text-slate-700 mb-1"><ruby>意味<rt>いみ</rt></ruby></label>
+                        <input type="text" id="input-meaning" placeholder="例：からだ全体。また、あるだけの力すべて。" required class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-shadow">
+                    </div>
+                    <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-transform transform active:scale-95 flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <ruby>宝箱<rt>たからばこ</rt></ruby>にしまう
+                    </button>
+                </form>
+            </div>
+
+            <!-- ===================== -->
+            <!-- タブ: 宝箱の中身 -->
+            <!-- ===================== -->
+            <div id="tab-treasure" class="tab-content hidden">
+                
+                <!-- 継続ヒートマップ -->
+                <div class="mb-8 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <h2 class="text-sm font-bold text-slate-500 mb-3 flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <ruby>継続<rt>けいぞく</rt></ruby>ヒートマップ (<ruby>過去<rt>かこ</rt></ruby>35<ruby>日間<rt>にちかん</rt></ruby>)
+                    </h2>
+                    <div id="heatmap-container" class="flex flex-row gap-1 justify-center sm:justify-start overflow-x-auto pb-2">
+                        <!-- JSでカレンダーのマスを生成します -->
+                    </div>
+                    <div class="flex justify-end items-center mt-2 text-xs text-slate-400 gap-1">
+                        <span><ruby>少<rt>すく</rt></ruby>ない</span>
+                        <div class="w-3 h-3 bg-slate-200 rounded-sm"></div>
+                        <div class="w-3 h-3 bg-emerald-200 rounded-sm"></div>
+                        <div class="w-3 h-3 bg-emerald-400 rounded-sm"></div>
+                        <div class="w-3 h-3 bg-emerald-600 rounded-sm"></div>
+                        <span><ruby>多<rt>おお</rt></ruby>い</span>
+                    </div>
+                </div>
+
+                <!-- 宝箱の中身一覧 -->
+                <div>
+                    <div class="flex justify-between items-end mb-4 border-b-2 border-emerald-100 pb-2">
+                        <h2 class="text-xl font-bold text-emerald-600"><ruby>宝箱<rt>たからばこ</rt></ruby>の<ruby>中身<rt>なかみ</rt></ruby></h2>
+                        <span id="word-count" class="text-sm font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full"><ruby>計<rt>けい</rt></ruby> 0 <ruby>個<rt>こ</rt></ruby></span>
+                    </div>
+                    <ul id="word-list" class="space-y-3">
+                        <!-- JSでリストを生成します -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ===================== -->
+            <!-- タブ: クイズ -->
+            <!-- ===================== -->
+            <div id="tab-quiz" class="tab-content hidden">
+                
+                <!-- クイズ開始前画面 -->
+                <div id="quiz-intro" class="text-center py-10">
+                    <div class="text-6xl mb-4">🎮</div>
+                    <h2 class="text-2xl font-bold text-slate-700 mb-4"><ruby>宝箱<rt>たからばこ</rt></ruby>クイズ</h2>
+                    <p class="text-slate-500 mb-6"><ruby>貯<rt>た</rt></ruby>めた<ruby>言葉<rt>ことば</rt></ruby>からランダムに5<ruby>問<rt>もん</rt></ruby><ruby>出題<rt>しゅつだい</rt></ruby>されます。<br><ruby>意味<rt>いみ</rt></ruby>から<ruby>言葉<rt>ことば</rt></ruby>、<ruby>言葉<rt>ことば</rt></ruby>から<ruby>意味<rt>いみ</rt></ruby>のどちらかを<ruby>聞<rt>き</rt></ruby>かれます。</p>
+                    <div id="quiz-requirement" class="text-red-500 font-bold mb-4 hidden">
+                        ※クイズに<ruby>挑戦<rt>ちょうせん</rt></ruby>するには、<ruby>言葉<rt>ことば</rt></ruby>を<ruby>最低<rt>さいてい</rt></ruby>4つ<ruby>以上<rt>いじょう</rt></ruby><ruby>登録<rt>とうろく</rt></ruby>してください。
+                    </div>
+                    <button id="start-quiz-btn" onclick="startQuiz()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform transform active:scale-95 text-lg">
+                        クイズを<ruby>始<rt>はじ</rt></ruby>める！
+                    </button>
+                </div>
+
+                <!-- クイズ実行中画面 -->
+                <div id="quiz-active" class="hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-slate-500 font-bold"><ruby>問題<rt>もんだい</rt></ruby> <span id="quiz-current-num" class="text-blue-500 text-xl">1</span> / 5</span>
+                        <span class="text-slate-500 font-bold">スコア: <span id="quiz-score" class="text-amber-500 text-xl">0</span></span>
+                    </div>
+
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 text-center mb-6 shadow-inner">
+                        <p class="text-sm text-slate-500 mb-2" id="quiz-type-label">これの<ruby>意味<rt>いみ</rt></ruby>は？</p>
+                        <h3 id="quiz-question-text" class="text-2xl font-bold text-slate-800"><ruby>問題<rt>もんだい</rt></ruby>テキスト</h3>
+                    </div>
+
+                    <div id="quiz-options" class="grid grid-cols-1 gap-3">
+                        <!-- 選択肢がここに入ります -->
+                    </div>
+
+                    <div id="quiz-feedback" class="mt-6 text-center hidden">
+                        <p id="quiz-feedback-text" class="text-2xl font-bold mb-4"></p>
+                        <button onclick="nextQuestion()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-8 rounded-lg">
+                            <ruby>次<rt>つぎ</rt></ruby>の<ruby>問題<rt>もんだい</rt></ruby>へ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- クイズ結果画面 -->
+                <div id="quiz-result" class="hidden text-center py-10">
+                    <div class="text-6xl mb-4" id="result-emoji">🏆</div>
+                    <h2 class="text-3xl font-bold text-slate-700 mb-2"><ruby>結果<rt>けっか</rt></ruby><ruby>発表<rt>はっぴょう</rt></ruby></h2>
+                    <p class="text-xl mb-6">あなたのスコアは... <span id="final-score" class="text-4xl font-bold text-amber-500">100</span> <ruby>点<rt>てん</rt></ruby>！</p>
+                    
+                    <div class="flex flex-col gap-3 justify-center items-center">
+                        <button onclick="switchTab('treasure')" class="w-full max-w-sm bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-lg">
+                            <ruby>宝箱<rt>たからばこ</rt></ruby>の<ruby>中身<rt>なかみ</rt></ruby>を<ruby>見<rt>み</rt></ruby>る
+                        </button>
+                        <button onclick="switchTab('review')" class="w-full max-w-sm bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-4 rounded-lg">
+                            <ruby>間違<rt>まちが</rt></ruby>えた<ruby>言葉<rt>ことば</rt></ruby>を<ruby>復習<rt>ふくしゅう</rt></ruby>する
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ===================== -->
+            <!-- タブ: 復習ノート -->
+            <!-- ===================== -->
+            <div id="tab-review" class="tab-content hidden">
+                <div class="flex justify-between items-end mb-4 border-b-2 border-rose-100 pb-2">
+                    <div>
+                        <h2 class="text-xl font-bold text-rose-600"><ruby>復習<rt>ふくしゅう</rt></ruby>ノート</h2>
+                        <p class="text-xs text-slate-500">クイズで<ruby>間違<rt>まちが</rt></ruby>えた<ruby>言葉<rt>ことば</rt></ruby>がここに<ruby>集<rt>あつ</rt></ruby>まります。</p>
+                    </div>
+                </div>
+
+                <div id="review-empty" class="text-center py-10 hidden">
+                    <div class="text-5xl mb-4">🎉</div>
+                    <h3 class="text-xl font-bold text-slate-700"><ruby>復習<rt>ふくしゅう</rt></ruby>する<ruby>言葉<rt>ことば</rt></ruby>はありません！</h3>
+                    <p class="text-slate-500"><ruby>素晴<rt>すば</rt></ruby>らしい<ruby>成績<rt>せいせき</rt></ruby>です。</p>
+                </div>
+
+                <ul id="review-list" class="space-y-3">
+                    <!-- JSで間違えた言葉リストを生成します -->
+                </ul>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ===================== -->
+    <!-- モーダル: 編集 -->
+    <!-- ===================== -->
+    <div id="edit-modal" class="hidden fixed inset-0 bg-slate-900 bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full shadow-2xl">
+            <h3 class="text-xl font-bold text-blue-600 mb-4"><ruby>言葉<rt>ことば</rt></ruby>を<ruby>編集<rt>へんしゅう</rt></ruby>する</h3>
+            <form id="edit-form" onsubmit="saveEdit(event)">
+                <input type="hidden" id="edit-id">
+                <div class="mb-3">
+                    <label class="block text-sm font-bold text-slate-700 mb-1"><ruby>言葉<rt>ことば</rt></ruby></label>
+                    <input type="text" id="edit-word" required class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="mb-3">
+                    <label class="block text-sm font-bold text-slate-700 mb-1"><ruby>読<rt>よ</rt></ruby>み</label>
+                    <input type="text" id="edit-yomi" required class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="mb-5">
+                    <label class="block text-sm font-bold text-slate-700 mb-1"><ruby>意味<rt>いみ</rt></ruby></label>
+                    <input type="text" id="edit-meaning" required class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="flex gap-3 justify-end">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-bold">キャンセル</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-bold"><ruby>保存<rt>ほぞん</rt></ruby>する</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== -->
+    <!-- モーダル: 削除確認 -->
+    <!-- ===================== -->
+    <div id="delete-modal" class="hidden fixed inset-0 bg-slate-900 bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-6 max-w-sm w-full shadow-2xl">
+            <h3 class="text-xl font-bold text-rose-600 mb-4"><ruby>本当<rt>ほんとう</rt></ruby>に<ruby>削除<rt>さくじょ</rt></ruby>しますか？</h3>
+            <p class="text-slate-700 mb-6 font-bold" id="delete-word-name"></p>
+            <div class="flex gap-3 justify-end">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-bold">キャンセル</button>
+                <button onclick="confirmDelete()" class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg font-bold"><ruby>削除<rt>さくじょ</rt></ruby>する</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 状態管理 ---
+        let state = {
+            words: JSON.parse(localStorage.getItem('kotoba_treasure_words')) || [],
+            currentTab: 'register',
+            quiz: {
+                active: false,
+                finished: false,
+                questions: [],
+                currentIndex: 0,
+                score: 0,
+                currentAnswered: false,
+                selectedOption: null
+            }
+        };
+
+        let deletingId = null;
+
+        // --- ユーティリティ ---
+        function save() {
+            localStorage.setItem('kotoba_treasure_words', JSON.stringify(state.words));
+            updateReviewBadge();
+        }
+
+        function generateId() {
+            return crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2);
+        }
+
+        // --- 初期化 ---
+        window.onload = () => {
+            switchTab('register');
+            updateReviewBadge();
+        };
+
+        // --- タブ切り替えロジック ---
+        function switchTab(tabId) {
+            state.currentTab = tabId;
+            
+            // コンテンツの表示・非表示
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden', 'block'));
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.replace('block', 'hidden'));
+            document.getElementById(`tab-${tabId}`).classList.replace('hidden', 'block');
+            
+            // タブボタンのスタイル変更
+            const tabs = ['register', 'treasure', 'quiz', 'review'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`btn-${t}`);
+                if (t === tabId) {
+                    btn.className = `flex-1 py-3 sm:py-4 text-center font-bold transition-colors text-sm sm:text-base ${getTabActiveColor(t)}`;
+                } else {
+                    btn.className = "flex-1 py-3 sm:py-4 text-center font-bold text-slate-400 hover:bg-slate-50 border-b-4 border-transparent transition-colors relative text-sm sm:text-base";
+                }
+            });
+
+            // タブ固有の初期化
+            if (tabId === 'register') {
+                const inputWord = document.getElementById('input-word');
+                if (inputWord) inputWord.focus();
+            } else if (tabId === 'treasure') {
+                renderWordList();
+                renderHeatmap();
+            } else if (tabId === 'quiz') {
+                resetQuizUI();
+            } else if (tabId === 'review') {
+                renderReviewList();
+            }
+        }
+
+        function getTabActiveColor(tabId) {
+            if(tabId === 'register') return 'text-amber-600 bg-amber-50 border-b-4 border-amber-500';
+            if(tabId === 'treasure') return 'text-emerald-600 bg-emerald-50 border-b-4 border-emerald-500';
+            if(tabId === 'quiz') return 'text-blue-600 bg-blue-50 border-b-4 border-blue-500';
+            if(tabId === 'review') return 'text-rose-600 bg-rose-50 border-b-4 border-rose-500 relative';
+            return '';
+        }
+
+        function updateReviewBadge() {
+            const count = state.words.filter(w => w.mistakes > 0).length;
+            const badge = document.getElementById('review-badge');
+            if(count > 0) {
+                badge.innerText = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // --- ホーム・登録機能 ---
+        function addWord(e) {
+            e.preventDefault();
+            const word = document.getElementById('input-word').value.trim();
+            const yomi = document.getElementById('input-yomi').value.trim();
+            const meaning = document.getElementById('input-meaning').value.trim();
+            
+            if(!word || !yomi || !meaning) return;
+            
+            // 日付を YYYY-MM-DD フォーマットで取得
+            const today = new Date();
+            const dateAdded = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+            
+            state.words.push({
+                id: generateId(),
+                word,
+                yomi,
+                meaning,
+                dateAdded,
+                mistakes: 0
+            });
+            
+            // 50音順ソート
+            state.words.sort((a, b) => a.yomi.localeCompare(b.yomi, 'ja'));
+            save();
+            
+            // フォームクリア
+            document.getElementById('input-word').value = '';
+            document.getElementById('input-yomi').value = '';
+            document.getElementById('input-meaning').value = '';
+            document.getElementById('input-word').focus();
+            
+            // 登録成功エフェクト
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = "✨ しまいました！";
+            btn.classList.replace('bg-amber-500', 'bg-emerald-500');
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.classList.replace('bg-emerald-500', 'bg-amber-500');
+            }, 1000);
+        }
+
+        function renderWordList() {
+            const list = document.getElementById('word-list');
+            const countLabel = document.getElementById('word-count');
+            
+            list.innerHTML = '';
+            countLabel.innerHTML = `<ruby>計<rt>けい</rt></ruby> ${state.words.length} <ruby>個<rt>こ</rt></ruby>`;
+
+            if(state.words.length === 0) {
+                list.innerHTML = '<li class="text-center text-slate-400 py-10">まだ<ruby>宝箱<rt>たからばこ</rt></ruby>は<ruby>空<rt>から</rt></ruby>っぽです。<br><ruby>新<rt>あたら</rt></ruby>しい<ruby>言葉<rt>ことば</rt></ruby>を<ruby>登録<rt>とうろく</rt></ruby>しましょう！</li>';
+                return;
+            }
+
+            state.words.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'bg-white border border-slate-200 p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group';
+                li.innerHTML = `
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-amber-400"></div>
+                    <div class="absolute right-2 top-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onclick="openEditModal('${item.id}')" class="text-slate-400 hover:text-blue-500 p-1 rounded transition-colors" title="編集">✏️</button>
+                        <button onclick="openDeleteModal('${item.id}')" class="text-slate-400 hover:text-rose-500 p-1 rounded transition-colors" title="削除">🗑️</button>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-baseline gap-2 mb-2 pl-2 pr-16">
+                        <span class="text-lg font-bold text-slate-800">${item.word}</span>
+                        <span class="text-xs text-slate-500">(${item.yomi})</span>
+                    </div>
+                    <p class="text-sm text-slate-600 pl-2 leading-relaxed">${item.meaning}</p>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function renderHeatmap() {
+            const container = document.getElementById('heatmap-container');
+            container.innerHTML = '';
+            
+            // 過去35日間（5週間）を表示
+            const daysToShow = 35;
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            
+            // 登録日の集計
+            const counts = {};
+            state.words.forEach(w => {
+                if(w.dateAdded) counts[w.dateAdded] = (counts[w.dateAdded] || 0) + 1;
+            });
+
+            // 過去から今日へ向かって描画
+            for(let i = daysToShow - 1; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(d.getDate() - i);
+                const dateStr = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                
+                const count = counts[dateStr] || 0;
+                
+                const cell = document.createElement('div');
+                cell.className = 'heatmap-cell w-4 h-4 rounded-sm flex-shrink-0 cursor-help';
+                cell.title = `${dateStr} : ${count}語 登録`;
+                
+                // 色の判定
+                if (count === 0) cell.classList.add('bg-slate-200');
+                else if (count === 1) cell.classList.add('bg-emerald-200');
+                else if (count === 2) cell.classList.add('bg-emerald-400');
+                else cell.classList.add('bg-emerald-600');
+                
+                container.appendChild(cell);
+            }
+        }
+
+        // --- 編集・削除機能 ---
+        function openEditModal(id) {
+            const wordObj = state.words.find(w => w.id === id);
+            if (wordObj) {
+                document.getElementById('edit-id').value = wordObj.id;
+                document.getElementById('edit-word').value = wordObj.word;
+                document.getElementById('edit-yomi').value = wordObj.yomi;
+                document.getElementById('edit-meaning').value = wordObj.meaning;
+                document.getElementById('edit-modal').classList.remove('hidden');
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.add('hidden');
+        }
+
+        function saveEdit(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const word = document.getElementById('edit-word').value.trim();
+            const yomi = document.getElementById('edit-yomi').value.trim();
+            const meaning = document.getElementById('edit-meaning').value.trim();
+
+            if(!word || !yomi || !meaning) return;
+
+            const index = state.words.findIndex(w => w.id === id);
+            if (index !== -1) {
+                state.words[index].word = word;
+                state.words[index].yomi = yomi;
+                state.words[index].meaning = meaning;
+                
+                // 読みが変わったかもしれないので再ソート
+                state.words.sort((a, b) => a.yomi.localeCompare(b.yomi, 'ja'));
+                save();
+                renderWordList();
+                closeEditModal();
+            }
+        }
+
+        function openDeleteModal(id) {
+            deletingId = id;
+            const wordObj = state.words.find(w => w.id === id);
+            if (wordObj) {
+                document.getElementById('delete-word-name').innerText = `「${wordObj.word}」`;
+                document.getElementById('delete-modal').classList.remove('hidden');
+            }
+        }
+
+        function closeDeleteModal() {
+            deletingId = null;
+            document.getElementById('delete-modal').classList.add('hidden');
+        }
+
+        function confirmDelete() {
+            if (deletingId) {
+                state.words = state.words.filter(w => w.id !== deletingId);
+                save();
+                renderWordList();
+                renderHeatmap(); // ヒートマップも更新
+                closeDeleteModal();
+            }
+        }
+
+        // --- クイズ機能 ---
+        function resetQuizUI() {
+            document.getElementById('quiz-intro').classList.remove('hidden');
+            document.getElementById('quiz-active').classList.add('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            
+            const reqMsg = document.getElementById('quiz-requirement');
+            const startBtn = document.getElementById('start-quiz-btn');
+            
+            if (state.words.length < 4) {
+                reqMsg.classList.remove('hidden');
+                startBtn.disabled = true;
+                startBtn.classList.replace('bg-blue-500', 'bg-slate-300');
+                startBtn.classList.replace('hover:bg-blue-600', 'hover:bg-slate-300');
+                startBtn.classList.add('cursor-not-allowed');
+            } else {
+                reqMsg.classList.add('hidden');
+                startBtn.disabled = false;
+                startBtn.classList.replace('bg-slate-300', 'bg-blue-500');
+                startBtn.classList.replace('hover:bg-slate-300', 'hover:bg-blue-600');
+                startBtn.classList.remove('cursor-not-allowed');
+            }
+        }
+
+        function startQuiz() {
+            if (state.words.length < 4) return;
+            
+            // 出題用に単語をシャッフル
+            const shuffledWords = [...state.words].sort(() => 0.5 - Math.random());
+            const questionCount = 5; // 常に5問
+            // 言葉の総数が5未満なら、可能な数だけ出題する（最低4つある前提）
+            const maxQuestions = Math.min(questionCount, state.words.length);
+            const targetWords = shuffledWords.slice(0, maxQuestions);
+            
+            state.quiz.questions = targetWords.map(targetWord => {
+                // 出題形式をランダム決定 (言葉→意味 or 意味→言葉)
+                const type = Math.random() > 0.5 ? 'wordToMeaning' : 'meaningToWord';
+                const questionText = type === 'wordToMeaning' ? targetWord.word : targetWord.meaning;
+                const correctAnswer = type === 'wordToMeaning' ? targetWord.meaning : targetWord.word;
+                
+                // ダミー選択肢を3つ用意 (正解と重複しないように)
+                const others = state.words.filter(w => w.id !== targetWord.id);
+                const dummyShuffled = others.sort(() => 0.5 - Math.random());
+                const dummyAnswers = [];
+                
+                for (let i = 0; i < dummyShuffled.length; i++) {
+                    const val = type === 'wordToMeaning' ? dummyShuffled[i].meaning : dummyShuffled[i].word;
+                    if (!dummyAnswers.includes(val) && val !== correctAnswer) {
+                        dummyAnswers.push(val);
+                    }
+                    if (dummyAnswers.length === 3) break;
+                }
+                
+                // 選択肢をシャッフル
+                const options = [correctAnswer, ...dummyAnswers].sort(() => 0.5 - Math.random());
+                
+                return {
+                    targetWordId: targetWord.id,
+                    questionText,
+                    options,
+                    correctAnswer,
+                    type
+                };
+            });
+            
+            state.quiz.active = true;
+            state.quiz.finished = false;
+            state.quiz.currentIndex = 0;
+            state.quiz.score = 0;
+            state.quiz.currentAnswered = false;
+            
+            document.getElementById('quiz-intro').classList.add('hidden');
+            document.getElementById('quiz-active').classList.remove('hidden');
+            
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const q = state.quiz.questions[state.quiz.currentIndex];
+            
+            document.getElementById('quiz-current-num').innerText = state.quiz.currentIndex + 1;
+            document.getElementById('quiz-score').innerText = state.quiz.score;
+            
+            const typeLabel = q.type === 'wordToMeaning' ? '<ruby>次<rt>つぎ</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>の<ruby>意味<rt>いみ</rt></ruby>はどれ？' : '<ruby>次<rt>つぎ</rt></ruby>の<ruby>意味<rt>いみ</rt></ruby>を<ruby>持<rt>も</rt></ruby>つ<ruby>言葉<rt>ことば</rt></ruby>はどれ？';
+            document.getElementById('quiz-type-label').innerHTML = typeLabel;
+            document.getElementById('quiz-question-text').innerText = q.questionText;
+            
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = `option-btn w-full text-left p-4 rounded-lg border-2 border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50 transition-colors ${state.quiz.currentAnswered ? 'cursor-default' : ''}`;
+                btn.innerText = opt;
+                
+                if (!state.quiz.currentAnswered) {
+                    btn.onclick = () => selectOption(opt, index);
+                }
+                
+                // 解答済みのスタイリング
+                if (state.quiz.currentAnswered) {
+                    if (opt === q.correctAnswer) {
+                        btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700', 'font-bold');
+                    } else if (opt === state.quiz.selectedOption && opt !== q.correctAnswer) {
+                        btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-700');
+                    } else {
+                        btn.classList.add('opacity-50');
+                    }
+                }
+                
+                optionsContainer.appendChild(btn);
+            });
+
+            // フィードバックエリアの表示制御
+            const feedback = document.getElementById('quiz-feedback');
+            if (state.quiz.currentAnswered) {
+                feedback.classList.remove('hidden');
+                const fbText = document.getElementById('quiz-feedback-text');
+                if (state.quiz.selectedOption === q.correctAnswer) {
+                    fbText.innerHTML = '⭕ <ruby>正解<rt>せいかい</rt></ruby>！';
+                    fbText.className = 'text-2xl font-bold mb-4 text-emerald-500';
+                } else {
+                    fbText.innerHTML = '❌ ざんねん！';
+                    fbText.className = 'text-2xl font-bold mb-4 text-rose-500';
+                }
+                
+                const nextBtn = feedback.querySelector('button');
+                if (state.quiz.currentIndex === state.quiz.questions.length - 1) {
+                    nextBtn.innerHTML = '<ruby>結果<rt>けっか</rt></ruby>を<ruby>見<rt>み</rt></ruby>る';
+                    nextBtn.classList.replace('bg-slate-800', 'bg-amber-500');
+                    nextBtn.classList.replace('hover:bg-slate-900', 'hover:bg-amber-600');
+                } else {
+                    nextBtn.innerHTML = '<ruby>次<rt>つぎ</rt></ruby>の<ruby>問題<rt>もんだい</rt></ruby>へ';
+                    nextBtn.classList.replace('bg-amber-500', 'bg-slate-800');
+                    nextBtn.classList.replace('hover:bg-amber-600', 'hover:bg-slate-900');
+                }
+            } else {
+                feedback.classList.add('hidden');
+            }
+        }
+
+        function selectOption(option, index) {
+            if (state.quiz.currentAnswered) return;
+            
+            state.quiz.currentAnswered = true;
+            state.quiz.selectedOption = option;
+            
+            const q = state.quiz.questions[state.quiz.currentIndex];
+            const isCorrect = option === q.correctAnswer;
+            
+            if (isCorrect) {
+                state.quiz.score += 20; // 1問20点
+            } else {
+                // 間違えた単語を復習ノートへ（mistakesを増やす）
+                const wordObj = state.words.find(w => w.id === q.targetWordId);
+                if(wordObj) {
+                    wordObj.mistakes = (wordObj.mistakes || 0) + 1;
+                    save(); // バッジの更新も走る
+                }
+            }
+            
+            renderQuizQuestion();
+        }
+
+        function nextQuestion() {
+            state.quiz.currentIndex++;
+            state.quiz.currentAnswered = false;
+            state.quiz.selectedOption = null;
+            
+            if (state.quiz.currentIndex >= state.quiz.questions.length) {
+                showQuizResult();
+            } else {
+                renderQuizQuestion();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-active').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            
+            document.getElementById('final-score').innerText = state.quiz.score;
+            const emoji = document.getElementById('result-emoji');
+            
+            if (state.quiz.score === 100) emoji.innerText = '👑';
+            else if (state.quiz.score >= 80) emoji.innerText = '🎉';
+            else if (state.quiz.score >= 60) emoji.innerText = '👍';
+            else emoji.innerText = '💪';
+        }
+
+        // --- 復習ノート機能 ---
+        function renderReviewList() {
+            const list = document.getElementById('review-list');
+            const emptyMsg = document.getElementById('review-empty');
+            
+            list.innerHTML = '';
+            
+            // 間違えた言葉（mistakes > 0）を抽出
+            const mistakes = state.words.filter(w => w.mistakes > 0);
+            
+            if (mistakes.length === 0) {
+                list.classList.add('hidden');
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+            
+            list.classList.remove('hidden');
+            emptyMsg.classList.add('hidden');
+
+            mistakes.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'bg-rose-50 border border-rose-200 p-4 rounded-lg shadow-sm flex flex-col md:flex-row justify-between md:items-center gap-4';
+                li.innerHTML = `
+                    <div>
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span class="text-lg font-bold text-slate-800">${item.word}</span>
+                            <span class="text-xs text-slate-500">(${item.yomi})</span>
+                        </div>
+                        <p class="text-sm text-slate-700">${item.meaning}</p>
+                    </div>
+                    <button onclick="markAsRemembered('${item.id}')" class="whitespace-nowrap bg-white border border-rose-300 text-rose-500 hover:bg-rose-500 hover:text-white font-bold py-2 px-4 rounded transition-colors text-sm">
+                        <ruby>覚<rt>おぼ</rt></ruby>えた！
+                    </button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function markAsRemembered(id) {
+            const wordObj = state.words.find(w => w.id === id);
+            if (wordObj) {
+                wordObj.mistakes = 0;
+                save();
+                renderReviewList(); // リスト再描画
+            }
+        }
+    </script>
+</body>
+</html>
